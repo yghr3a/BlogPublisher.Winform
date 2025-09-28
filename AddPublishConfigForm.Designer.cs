@@ -1,4 +1,4 @@
-﻿namespace BlogPublisher
+﻿namespace BlogPublisher.Winform
 {
     partial class AddPublishConfigForm
     {

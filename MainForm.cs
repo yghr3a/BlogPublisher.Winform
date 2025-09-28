@@ -11,8 +11,9 @@ using System.Windows.Forms;
 using BlogPublisher.Model;
 using BlogPublisher.Core.Application;
 using System.Diagnostics;
+using System.Linq.Expressions;
 
-namespace BlogPublisher
+namespace BlogPublisher.Winform
 {
     public partial class MainForm : Form
     {
@@ -28,11 +29,12 @@ namespace BlogPublisher
         /// <param name="e"></param>
         private void MainForm_Load(object sender, EventArgs e)
         {
-            // 加载发布配置内容到发布配置列表里
-            LoadPublishConfig();
-
             // 初始化事件订阅
+            // [2025/9/28] 一定要保证先订阅好响应事件, 否则先发布的话就会错过事件
             InitSubcribeEvent();
+
+            //  通过事件总线发布加载发布配置请求事件
+            EventBus.PublishEvent(new LoadPublishConfigRequestEvent());
         }
 
         /// <summary>
@@ -68,17 +70,18 @@ namespace BlogPublisher
         /// 加载发布配置内容到发布配置列表里
         /// TODO : 这里后续可以考虑加个刷新按钮
         /// TODO : 后续要改为事件驱动
+        /// [2025/9/28] 改为事件驱动来处理加载配置,所以这里注释掉
         /// </summary>
-        private void LoadPublishConfig()
-        {
-            PublishConfigCheckedListBox.Items.Clear();
-            //var _configsTypeAndName = _config.LoadPublishConfigTypeAndName();
+        //private void LoadPublishConfig()
+        //{
+        //    PublishConfigCheckedListBox.Items.Clear();
+        //    //var _configsTypeAndName = _config.LoadPublishConfigTypeAndName();
 
-            //foreach( var item in _configsTypeAndName)
-            //{
-            //    PublishConfigCheckedListBox.Items.Add(item, false);
-            //}
-        }
+        //    //foreach( var item in _configsTypeAndName)
+        //    //{
+        //    //    PublishConfigCheckedListBox.Items.Add(item, false);
+        //    //}
+        //}
 
         /// <summary>
         /// 初始化事件订阅
@@ -155,14 +158,30 @@ namespace BlogPublisher
         /// <param name="obj"></param>
         private void OnAddPublishConfig(AddPublishConfigResponseEvent _event)
         {
-            // 直接调用自带的发布配置加载方法就OK了
-            LoadPublishConfig();
+            // 这里直接通过事件总线发布加载发布配置请求事件
+            EventBus.PublishEvent(new LoadPublishConfigRequestEvent());
         }
 
-
+        /// <summary>
+        /// 加载发布配置响应事件处理函数
+        /// </summary>
+        /// <param name="_event"></param>
         private void OnLoadPublishConfig(LoadPublishConfigResponseEvent _event)
         {
-           
+            if (_event.IsSuccessed == true)
+            {
+                PublishConfigCheckedListBox.Items.Clear();
+                foreach (var item in _event.PublishConfigIdentities)
+                    PublishConfigCheckedListBox.Items.Add(item);
+            }
+            else
+            {
+                if (_event.Exception != null)
+                {
+                    var info = $"[异常]{_event.Exception.ToString()}";
+                    MessageBox.Show(info, "加载发布配置失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
         }
     }
 }

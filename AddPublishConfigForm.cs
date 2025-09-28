@@ -11,7 +11,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace BlogPublisher
+namespace BlogPublisher.Winform
 {
     public partial class AddPublishConfigForm : Form
     {

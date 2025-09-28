@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace BlogPublisher
+namespace BlogPublisher.Winform
 {
     internal static class Program
     {
@@ -15,7 +15,7 @@ namespace BlogPublisher
         [STAThread]
         static void Main()
         {
-            //BlogPublisher.Core.Application.CoreInitializer.Init();
+            BlogPublisher.Core.Application.CoreInitializer.Init();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new MainForm());
